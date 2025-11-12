@@ -8,6 +8,7 @@ GO=go
 # Default target
 help:
 	@echo "Available commands:"
+	@echo "  make dev-setup		- Setup development environment"
 	@echo "  make build        - Build the application"
 	@echo "  make run          - Run the application locally"
 	@echo "  make test         - Run unit tests"
@@ -25,12 +26,12 @@ help:
 
 build:
 	@echo "Building $(APP_NAME)..."
-	$(GO) build -o $(APP_NAME) .
+	$(GO) build -o $(APP_NAME) ./cmd/main.go
 	@echo "Build complete!"
 
 run:
 	@echo "Starting $(APP_NAME)..."
-	$(GO) run main.go
+	$(GO) run ./cmd/main.go
 
 # Install dependencies
 deps:
@@ -132,17 +133,6 @@ fmt:
 	@echo "Formatting code..."
 	$(GO) fmt ./...
 
-# Check code for security issues
-security-check:
-	@echo "Running security checks..."
-	gosec ./...
-
-# Generate API documentation
-docs:
-	@echo "Generating API documentation..."
-	swag init
-	@echo "Documentation generated!"
-
 # Run all checks before commit
 pre-commit: fmt lint test
 	@echo "Pre-commit checks passed!"
@@ -160,27 +150,3 @@ prod-build:
 	CGO_ENABLED=0 GOOS=linux $(GO) build -a -installsuffix cgo -ldflags '-w -s' -o $(APP_NAME) .
 	@echo "Production build complete!"
 
-# Check service health
-health-check:
-	@echo "Checking service health..."
-	@curl -s http://localhost:8080/health | jq .
-
-# Monitor Redis
-redis-monitor:
-	redis-cli -h localhost -p 6379 MONITOR
-
-
-# View database stats
-db-stats:
-	@echo "Database Statistics:"
-	@psql -h localhost -U postgres -d mobility -c "\
-		SELECT \
-			(SELECT COUNT(*) FROM customers) as total_customers, \
-			(SELECT COUNT(*) FROM payments) as total_payments, \
-			(SELECT SUM(transaction_amount) FROM payments WHERE payment_status='COMPLETE') as total_amount_paid;"
-
-
-# Watch for file changes and restart
-watch:
-	@echo "Watching for changes..."
-	air -c .air.toml

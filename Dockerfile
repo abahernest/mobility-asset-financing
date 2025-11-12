@@ -15,7 +15,7 @@ COPY . ./
 RUN go mod download
 RUN apk add build-base
 
-RUN go build -ldflags="-s -w -race" -o ./mobility-api ./main.go
+RUN go build -ldflags="-s -w -race" -o ./mobility-api ./cmd/main.go
 
 ## Deploy
 FROM alpine:3.11.3
